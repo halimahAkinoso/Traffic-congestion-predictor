@@ -1,6 +1,9 @@
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 
+# ---------------------------------------------------------------- legacy v1
 class TrafficPredictionRequest(BaseModel):
     segment_id: str
     lat: float
@@ -19,3 +22,35 @@ class TrafficPredictionRequest(BaseModel):
 class TrafficPredictionResponse(BaseModel):
     congestion_category: str
     confidence: float
+
+
+# ------------------------------------------------------ simplified requests
+Day = Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+class LocationInput(BaseModel):
+    """A place chosen from suggestions (name + lat/lon) or free text (name only)."""
+    name: str = Field(..., min_length=1, max_length=200)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lon: float | None = Field(None, ge=-180, le=180)
+    description: str | None = None
+    source: str | None = None
+
+    @model_validator(mode="after")
+    def _both_or_neither(self):
+        if (self.lat is None) != (self.lon is None):
+            raise ValueError("lat and lon must be given together")
+        return self
+
+
+class SimplePredictionRequest(BaseModel):
+    location: LocationInput
+    day: Day
+    hour: int = Field(..., ge=0, le=23)
+
+
+class RouteRequest(BaseModel):
+    origin: LocationInput
+    destination: LocationInput
+    day: Day
+    hour: int = Field(..., ge=0, le=23)

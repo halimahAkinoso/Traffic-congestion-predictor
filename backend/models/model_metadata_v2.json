@@ -1,0 +1,48 @@
+{
+    "model": "RandomForestClassifier",
+    "version": "v2-location-agnostic",
+    "target": "congestion_category",
+    "classes": [
+        "Low",
+        "Moderate",
+        "High",
+        "Severe"
+    ],
+    "features": [
+        "lat",
+        "lon",
+        "hour",
+        "avg_speed_kmh",
+        "density_veh_per_km",
+        "incidents",
+        "day_of_week",
+        "is_weekend",
+        "is_peak_hour",
+        "time_of_day"
+    ],
+    "dropped_features": [
+        "segment_id"
+    ],
+    "reason": "segment_id is unique per row for most records; with unseen ids the v1 model produces near-uniform probabilities.",
+    "train_size": 143719,
+    "test_size": 35930,
+    "congestion_thresholds": {
+        "q1": 26.4,
+        "q2": 38.0,
+        "q3": 49.5
+    },
+    "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 15,
+        "min_samples_split": 5,
+        "min_samples_leaf": 50,
+        "class_weight": "balanced",
+        "random_state": 42
+    },
+    "v1_comparison": {
+        "accuracy": 0.4346,
+        "weighted_f1": 0.3928
+    },
+    "accuracy": 0.6822710826607292,
+    "weighted_f1": 0.6820475668789059
+}
